@@ -1,0 +1,69 @@
+[env]
+JNILIBS = "android/app/src/main/jniLibs"
+APK_PATH = "android/app/build/outputs/apk/debug/app-debug.apk"
+SO_FILE = "${JNILIBS}/arm64-v8a/libphonectrl.so"
+UNIFFI_OUT = "android/app/build/generated/source/uniffi/main/java"
+
+# ── Rust tasks ──────────────────────────────────────────
+
+[tasks.rust-test]
+description = "Run cargo test for all workspace crates."
+command = "cargo"
+args = ["test", "--workspace"]
+
+# ── Android build tasks ────────────────────────────────
+
+[tasks.rust-build-android]
+description = "Build Rust .so for arm64-v8a via cargo-ndk."
+install_crate = "cargo-ndk"
+command = "cargo"
+args = [
+  "ndk",
+  "-t", "arm64-v8a",
+  "-o", "${JNILIBS}",
+  "build", "-p", "phonectrl-jni-bridge", "--release",
+]
+
+[tasks.generate-uniffi-bindings]
+description = "Generate UniFFI Kotlin bindings from the built .so."
+dependencies = ["rust-build-android"]
+command = "cargo"
+args = [
+  "run", "-p", "phonectrl-uniffi-bindgen", "--",
+  "generate",
+  "--library", "${SO_FILE}",
+  "--language", "kotlin",
+  "--out-dir", "${UNIFFI_OUT}",
+]
+
+[tasks.gradle-assemble-debug]
+description = "Assemble the debug APK via Gradle."
+dependencies = ["generate-uniffi-bindings"]
+command = "./gradlew"
+args = ["assembleDebug"]
+cwd = "android"
+
+# ── Composite flows ────────────────────────────────────
+
+[tasks.apk-debug]
+description = "Full pipeline: cargo ndk build -> uniffi generate -> gradle assembleDebug."
+dependencies = ["generate-uniffi-bindings", "gradle-assemble-debug"]
+script_runner = "@shell"
+script = ["echo 'Debug APK ready: ${APK_PATH}'"]
+
+[tasks.test-all]
+description = "Run Rust tests only (no Kotlin instrumented tests possible without emulator)."
+dependencies = ["rust-test"]
+
+[tasks.ci]
+description = "CI flow: test all, then build APK."
+dependencies = ["rust-test", "apk-debug"]
+
+[tasks.clean]
+description = "Clean Rust and Android build artifacts."
+script_runner = "@shell"
+script = [
+  "cargo clean",
+  "cd android && ./gradlew clean",
+  "rm -rf ${JNILIBS}",
+]
