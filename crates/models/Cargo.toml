@@ -1,0 +1,9 @@
+[package]
+name = "phonectrl-models"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "phonectrl_models"
+path = "src/lib.rs"

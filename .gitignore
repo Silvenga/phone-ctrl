@@ -1,0 +1,19 @@
+# Rust build artifacts
+/target
+**/target
+
+# Android build artifacts
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/jniLibs/
+**/jniLibs/
+
+# UniFFI generated bindings
+android/app/build/generated/source/uniffi/
+
+# OS files
+.DS_Store
+
+# OpenCode evidence
+.omo/evidence/
