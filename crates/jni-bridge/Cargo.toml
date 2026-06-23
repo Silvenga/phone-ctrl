@@ -4,6 +4,17 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[dependencies]
+phonectrl-core = { path = "../core" }
+phonectrl-models = { path = "../models" }
+log = { workspace = true }
+uniffi = { workspace = true }
+android_logger = "0.15"
+
+[build-dependencies]
+uniffi = { workspace = true, features = ["build"] }
+
 [lib]
-name = "phonectrl_jni_bridge"
+name = "phonectrl"
+crate-type = ["cdylib"]
 path = "src/lib.rs"

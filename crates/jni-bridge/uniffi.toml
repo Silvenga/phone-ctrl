@@ -1,0 +1,4 @@
+[bindings.kotlin]
+package_name = "co.slvn.phonectrl"
+cdylib_name = "phonectrl"
+android = true
