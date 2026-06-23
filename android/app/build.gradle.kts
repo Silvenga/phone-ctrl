@@ -20,13 +20,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlinOptions {
-        jvmTarget = "21"
-    }
-
     sourceSets {
         getByName("main") {
             jniLibs.srcDirs("src/main/jniLibs")
+            kotlin.srcDirs("src/main/kotlin", "build/generated/source/uniffi/main/java")
         }
     }
 }
@@ -38,19 +35,18 @@ dependencies {
 // --- Rust build integration ---
 
 val rustProjectDir = layout.projectDirectory.dir("../../crates/jni-bridge")
-val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
-val uniffiOutDir = layout.buildDirectory.dir("generated/source/uniffi/main/java")
+val jniLibsDir = file("src/main/jniLibs")
+val uniffiOutDir = file("build/generated/source/uniffi/main/java")
 
 // Task: Build Rust .so for arm64-v8a via cargo-ndk
 tasks.register<Exec>("buildRustAndroid") {
-    workingDir = layout.projectDirectory.dir("../..").asFile
+    workingDir = file("../..")
     commandLine(
         "cargo", "ndk",
         "-t", "arm64-v8a",
-        "-o", jniLibsDir.get().asFile.path,
+        "-o", jniLibsDir.path,
         "build", "-p", "phonectrl-jni-bridge", "--release"
     )
-    // Only rebuild if Rust source changed
     inputs.dir(rustProjectDir)
     outputs.dir(jniLibsDir)
 }
@@ -58,28 +54,23 @@ tasks.register<Exec>("buildRustAndroid") {
 // Task: Generate UniFFI Kotlin bindings from the built .so
 tasks.register<Exec>("generateUniFFIBindings") {
     dependsOn("buildRustAndroid")
-    workingDir = layout.projectDirectory.dir("../..").asFile
-    val soFile = File(jniLibsDir.get().asFile, "arm64-v8a/libphonectrl.so")
+    workingDir = file("../..")
+    val soFile = file("$jniLibsDir/arm64-v8a/libphonectrl.so")
     commandLine(
         "cargo", "run", "-p", "phonectrl-uniffi-bindgen", "--",
         "generate",
         "--library", soFile.path,
         "--language", "kotlin",
-        "--out-dir", uniffiOutDir.get().asFile.path
+        "--out-dir", uniffiOutDir.path
     )
     inputs.file(soFile)
     outputs.dir(uniffiOutDir)
 }
 
 // Wire into the build: generate bindings before Kotlin compile
-androidComponents {
-    onVariants { variant ->
-        tasks.named("compile${variant.name.replaceFirstChar { it.uppercase() }}Kotlin").configure {
-            dependsOn("generateUniFFIBindings")
-        }
-        variant.sources.kotlin?.addGeneratedSourceDirectory(
-            uniffiOutDir
-        )
+project.afterEvaluate {
+    tasks.matching { it.name == "compileDebugKotlin" || it.name == "compileDebugKotlinAndroid" }.configureEach {
+        dependsOn("generateUniFFIBindings")
     }
 }
 
