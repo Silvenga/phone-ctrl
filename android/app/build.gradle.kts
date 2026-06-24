@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -15,9 +17,24 @@ android {
         versionName = "0.1.0"
     }
 
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    buildFeatures {
+        viewBinding = true
     }
 
     sourceSets {
@@ -30,6 +47,12 @@ android {
 
 dependencies {
     implementation(libs.jna)
+    implementation(libs.appcompat)
+    implementation(libs.material)
+    implementation(libs.core.ktx)
+    implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.coroutines)
+    implementation(libs.datastore.preferences)
 }
 
 // --- Rust build integration ---
@@ -38,7 +61,6 @@ val rustProjectDir = layout.projectDirectory.dir("../../crates/jni-bridge")
 val jniLibsDir = file("src/main/jniLibs")
 val uniffiOutDir = file("build/generated/source/uniffi/main/java")
 
-// Task: Build Rust .so for arm64-v8a via cargo-ndk
 tasks.register<Exec>("buildRustAndroid") {
     workingDir = file("../..")
     commandLine(
@@ -51,7 +73,6 @@ tasks.register<Exec>("buildRustAndroid") {
     outputs.dir(jniLibsDir)
 }
 
-// Task: Generate UniFFI Kotlin bindings from the built .so
 tasks.register<Exec>("generateUniFFIBindings") {
     dependsOn("buildRustAndroid")
     workingDir = file("../..")
@@ -67,14 +88,10 @@ tasks.register<Exec>("generateUniFFIBindings") {
     outputs.dir(uniffiOutDir)
 }
 
-// Wire into the build: generate bindings before Kotlin compile
-project.afterEvaluate {
-    tasks.matching { it.name == "compileDebugKotlin" || it.name == "compileDebugKotlinAndroid" }.configureEach {
-        dependsOn("generateUniFFIBindings")
-    }
+tasks.withType<KotlinCompile>().configureEach {
+    dependsOn("generateUniFFIBindings")
 }
 
-// Also wire jniLibs merge to depend on Rust build
-tasks.matching { it.name.matches(Regex("merge.*JniLibFolders")) }.configureEach {
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
     dependsOn("buildRustAndroid")
 }
