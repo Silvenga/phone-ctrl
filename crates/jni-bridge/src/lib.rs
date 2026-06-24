@@ -1,5 +1,9 @@
-/// phone-ctrl JNI bridge — UniFFI-exposed API for Android.
-/// This crate compiles to libphonectrl.so and generates Kotlin bindings.
+//! phone-ctrl JNI bridge — UniFFI-exposed API for Android.
+//! This crate compiles to libphonectrl.so and generates Kotlin bindings.
+
+use std::sync::OnceLock;
+
+static SERVER_URL: OnceLock<String> = OnceLock::new();
 
 uniffi::setup_scaffolding!();
 
@@ -21,8 +25,15 @@ pub fn get_greeting() -> String {
     phonectrl_core::get_greeting()
 }
 
-/// Sets the server URL (stored in-memory for now; will be persisted by Kotlin side).
+/// Sets the server URL (stored in-memory; Kotlin side persists it via DataStore).
 #[uniffi::export]
 pub fn set_server_url(url: String) {
+    let _ = SERVER_URL.set(url.clone());
     log::info!("Server URL set to: {}", url);
+}
+
+/// Returns the currently configured server URL, if set.
+#[uniffi::export]
+pub fn get_server_url() -> Option<String> {
+    SERVER_URL.get().cloned()
 }

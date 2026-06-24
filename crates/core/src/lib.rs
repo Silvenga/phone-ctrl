@@ -1,12 +1,12 @@
-/// phone-ctrl core library — policy engine stub.
-/// This will eventually contain: policy fetching, time-based scheduling,
-/// package list diffing. For now, just a greeting to prove the bridge works.
+//! phone-ctrl core library — policy engine stub.
+//! This will eventually contain: policy fetching, time-based scheduling,
+//! package list diffing. For now, just a greeting to prove the bridge works.
 
 /// Returns a greeting string. Called from Kotlin via UniFFI to prove
 /// the Rust↔Kotlin bridge is wired correctly.
 pub fn get_greeting() -> String {
     log::info!("get_greeting() called from Rust core");
-    "Hello from phone-ctrl Rust core!".to_string()
+    "Hello from phone-ctrl Rust core!".to_owned()
 }
 
 #[cfg(test)]

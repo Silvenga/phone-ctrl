@@ -3,6 +3,12 @@ name = "phonectrl-api-server"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Policy server binary for phone-ctrl — serves policies to the Android app"
+repository.workspace = true
+readme = "README.md"
+keywords = ["android", "policy", "server"]
+categories = ["web-programming::http-server"]
+rust-version.workspace = true
 
 [[bin]]
 name = "phonectrl-api-server"
@@ -10,3 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 phonectrl-models = { path = "../models" }
+log = { workspace = true }
+
+[lints]
+workspace = true

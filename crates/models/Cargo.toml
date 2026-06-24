@@ -3,6 +3,12 @@ name = "phonectrl-models"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Shared data models for phone-ctrl — policy types used across the Rust workspace"
+repository.workspace = true
+readme = "README.md"
+keywords = ["android", "device-admin", "policy"]
+categories = ["data-structures"]
+rust-version.workspace = true
 
 [lib]
 name = "phonectrl_models"
@@ -11,3 +17,6 @@ path = "src/lib.rs"
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+[lints]
+workspace = true

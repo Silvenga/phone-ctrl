@@ -3,6 +3,12 @@ name = "phonectrl-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Core policy engine for phone-ctrl — policy fetching, scheduling, and diffing"
+repository.workspace = true
+readme = "README.md"
+keywords = ["android", "device-admin", "scheduling"]
+categories = ["os::android-apis"]
+rust-version.workspace = true
 
 [dependencies]
 phonectrl-models = { path = "../models" }
@@ -11,3 +17,6 @@ log = { workspace = true }
 [lib]
 name = "phonectrl_core"
 path = "src/lib.rs"
+
+[lints]
+workspace = true

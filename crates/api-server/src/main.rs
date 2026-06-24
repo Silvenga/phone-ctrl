@@ -1,5 +1,4 @@
 fn main() {
-    println!("phone-ctrl API server — not yet implemented");
-    println!("This will serve policies to the Android app.");
+    log::info!("phone-ctrl API server — not yet implemented");
+    log::info!("This will serve policies to the Android app.");
 }
-

@@ -12,8 +12,8 @@ impl Default for Policy {
     fn default() -> Self {
         Self {
             suspended_packages: Vec::new(),
-            active_from: "22:00".to_string(),
-            active_until: "06:00".to_string(),
+            active_from: "22:00".to_owned(),
+            active_until: "06:00".to_owned(),
         }
     }
 }
