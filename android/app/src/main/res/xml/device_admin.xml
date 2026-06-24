@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Empty for Device Owner mode: when provisioned via dpm set-device-owner,
+    the app receives all device admin policies regardless of this declaration.
+    Add policies here only if supporting non-Device-Owner provisioning.
+-->
 <device-admin xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-policies>
     </uses-policies>
